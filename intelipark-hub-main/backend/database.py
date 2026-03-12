@@ -32,14 +32,15 @@ def get_db():
 
 def init_db():
     """Initialize database tables for both legacy 3-slot and scalable entry/exit models"""
-    # Legacy 3-slot model (boolean is_occupied)
-    from models.slots import Base as SlotsBase
-    # Scalable entry/exit model (string status, SLOT_X)
+    # Scalable entry/exit model (string status, SLOT_X) — primary model
     from models.parking import Base as ParkingBase, ParkingSlot as ParkingSlotStr
 
-    # Create all tables for both models
-    SlotsBase.metadata.create_all(bind=engine)
+    # Create parking tables first (this is the active model)
     ParkingBase.metadata.create_all(bind=engine)
+
+    # Legacy 3-slot model — only create tables that don't already exist
+    from models.slots import Base as SlotsBase
+    SlotsBase.metadata.create_all(bind=engine)
 
     # Seed scalable SLOT_1..SLOT_N if empty
     db = SessionLocal()
